@@ -69,7 +69,8 @@ $catalog = [ordered]@{ games = $games } | ConvertTo-Json -Depth 5
 
 # ---- The app ----
 $appOut = Join-Path $dist 'app'
-dotnet publish -c Release -nologo -v q --self-contained false -o $appOut (Join-Path $root 'launcher\LinkedCoop.Launcher')
+# One file with .NET inside it, so nothing has to be installed first.
+dotnet publish -c Release -nologo -v q -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o $appOut (Join-Path $root 'launcher\LinkedCoop.Launcher')
 if ($LASTEXITCODE -ne 0) { throw 'The app did not build.' }
 Copy-Item (Join-Path $root 'LICENSE') $appOut
 [IO.Compression.ZipFile]::CreateFromDirectory($appOut, (Join-Path $dist 'LinkedCoop-win-x64.zip'))

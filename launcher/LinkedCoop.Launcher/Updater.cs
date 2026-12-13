@@ -129,6 +129,16 @@ public static class Updater
             {
                 TryDelete(old);
             }
+#pragma warning disable IL3000 // An empty location is exactly how a one-file app is recognised here.
+            if (string.IsNullOrEmpty(typeof(Updater).Assembly.Location))
+#pragma warning restore IL3000
+            {
+                // The app is one file now; these belonged to versions up to 1.0.1, which came as several.
+                foreach (string legacy in new[] { "LinkedCoop.dll", "LinkedCoop.deps.json", "LinkedCoop.runtimeconfig.json" })
+                {
+                    TryDelete(Path.Combine(appFolder, legacy));
+                }
+            }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

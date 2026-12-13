@@ -25,7 +25,6 @@ The app shows the current list and downloads only the mods you ask for.
 - Two monitors
 - Steam, with the game installed
 - Keyboard and mouse plus one controller, or two controllers (Xbox-style / XInput)
-- The [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) (Windows offers to get it if it is missing)
 
 ## How to use it
 
@@ -53,7 +52,7 @@ Closing player 1's game closes player 2's as well.
 
 ## Building it yourself
 
-You need the .NET 8 SDK, and each supported game installed and started once through the app.
+You need the .NET 8 SDK (the first build downloads the .NET runtime that gets bundled into the app), and each supported game installed and started once through the app.
 
 ```powershell
 .\Publish-App.ps1
