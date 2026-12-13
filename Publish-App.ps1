@@ -35,6 +35,10 @@ dotnet build -c Release -nologo -v q "-p:Managed=$carpetManaged" (Join-Path $roo
 if ($LASTEXITCODE -ne 0) { throw 'The Carpet Cleaning Simulator mod did not build.' }
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
+# A mod version that is already released keeps its released download, so rebuilding does not change what the list points to.
+$catalogFile = Join-Path $root 'catalog.json'
+$released = @()
+if (Test-Path $catalogFile) { $released = @((Get-Content $catalogFile -Raw -Encoding UTF8 | ConvertFrom-Json).games) }
 $games = @()
 foreach ($folder in Get-ChildItem (Join-Path $root 'mods') -Directory) {
     $info = Get-Content (Join-Path $folder.FullName 'game.json') -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -46,6 +50,7 @@ foreach ($folder in Get-ChildItem (Join-Path $root 'mods') -Directory) {
     $zipName = "$($folder.Name)-$($info.version).zip"
     $zip = Join-Path $dist "mods\$zipName"
     [IO.Compression.ZipFile]::CreateFromDirectory($stage, $zip)
+    $same = $released | Where-Object { $_.id -eq $folder.Name -and $_.version -eq $info.version } | Select-Object -First 1
     $games += [ordered]@{
         id           = $folder.Name
         name         = $info.name
@@ -54,13 +59,13 @@ foreach ($folder in Get-ChildItem (Join-Path $root 'mods') -Directory) {
         testedBuilds = @($info.testedBuilds)
         minApp       = $info.minApp
         url          = "https://github.com/$repo/releases/download/mods/$zipName"
-        sha256       = (Get-FileHash $zip -Algorithm SHA256).Hash
-        size         = (Get-Item $zip).Length
+        sha256       = if ($same) { $same.sha256 } else { (Get-FileHash $zip -Algorithm SHA256).Hash }
+        size         = if ($same) { $same.size } else { (Get-Item $zip).Length }
         shares       = $info.shares
     }
 }
 $catalog = [ordered]@{ games = $games } | ConvertTo-Json -Depth 5
-[IO.File]::WriteAllText((Join-Path $root 'catalog.json'), $catalog + "`n", (New-Object Text.UTF8Encoding $false))
+[IO.File]::WriteAllText($catalogFile, $catalog + "`n", (New-Object Text.UTF8Encoding $false))
 
 # ---- The app ----
 $appOut = Join-Path $dist 'app'

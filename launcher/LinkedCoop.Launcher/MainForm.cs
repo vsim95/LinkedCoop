@@ -33,7 +33,7 @@ public class GameRow
                 return false;
             }
             var tested = new List<string>(Mod.TestedBuilds);
-            if (Online != null && !HasNewerMod)
+            if (Online != null && AppInfo.ParseVersion(Online.Version) == AppInfo.ParseVersion(Mod.Version))
             {
                 tested.AddRange(Online.TestedBuilds); // The same mod, confirmed online to work with a newer game version.
             }
