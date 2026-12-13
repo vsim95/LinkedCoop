@@ -4,3 +4,5 @@ dist/
 downloads/
 *.user
 .vs/
+Test-*.ps1
+Make-Icon.ps1

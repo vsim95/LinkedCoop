@@ -6,7 +6,7 @@
   Output, in the "dist" folder:
     LinkedCoop-win-x64.zip        the app (attach to a version release, e.g. v1.2.0)
     mods\<game>-<version>.zip     one per game (attach to the release named "mods")
-  It also rewrites catalog.json, the list of supported games the app reads from GitHub.
+  It also rewrites catalog.json, the list of supported games the app reads from GitHub, and GAMES.md, the same list as a page.
   Committing catalog.json is what makes a new or updated mod visible to everyone, so upload the zips first.
 
   Each game's mod is built against that game's own code, so the game must be installed, and it must have been
@@ -66,6 +66,11 @@ foreach ($folder in Get-ChildItem (Join-Path $root 'mods') -Directory) {
 }
 $catalog = [ordered]@{ games = $games } | ConvertTo-Json -Depth 5
 [IO.File]::WriteAllText($catalogFile, $catalog + "`n", (New-Object Text.UTF8Encoding $false))
+
+# The same list as a page people can read on GitHub.
+$page = @('# Supported games', '', "$($games.Count) games so far, in alphabetical order.", '', '| Game | What you share |', '| --- | --- |')
+$page += $games | Sort-Object { $_.name } | ForEach-Object { "| [$($_.name)](https://store.steampowered.com/app/$($_.steamAppId)) | $($_.shares) |" }
+[IO.File]::WriteAllText((Join-Path $root 'GAMES.md'), ($page -join "`n") + "`n", (New-Object Text.UTF8Encoding $false))
 
 # ---- The app ----
 $appOut = Join-Path $dist 'app'

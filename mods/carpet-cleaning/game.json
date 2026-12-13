@@ -10,6 +10,6 @@
   "gameSubfolder": "SteamBuild",
   "plugin": "LinkedCoop.Carpet.dll",
   "linkedFolder": "CarpetCleaning",
-  "shares": "Carpets, every cleaning stroke, money and the day's timer are shared. Tools, skills, upgrades and level-up picks are each player's own.",
+  "shares": "Carpets, every cleaning stroke, bubbles, fans and the hydrant, money and the day's timer are shared. Tools, skills, upgrades and level-up picks are each player's own.",
   "afterStart": "Each player presses Continue (or New Game) on their own title screen; the link starts once both are in the workshop."
 }

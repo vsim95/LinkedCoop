@@ -119,6 +119,9 @@ public class MainForm : Form
 
     private readonly string appFolder = AppContext.BaseDirectory;
     private readonly Settings settings = Settings.Load();
+    private readonly TextBox search = new();
+    /// <summary>Every known game, and the ones the search box currently lets through.</summary>
+    private List<GameRow> all = new();
     private List<GameRow> rows = new();
     private Catalog? catalog;
     private AppUpdate? update;
@@ -148,6 +151,15 @@ public class MainForm : Form
             AutoSize = true,
             Location = new Point(18, 14)
         };
+
+        search.PlaceholderText = "Search games";
+        search.BorderStyle = BorderStyle.FixedSingle;
+        search.BackColor = Panel;
+        search.ForeColor = TextColor;
+        search.Size = new Size(220, 26);
+        search.Location = new Point(542, 16);
+        search.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        search.TextChanged += (_, _) => ShowFiltered();
 
         list.View = View.Details;
         list.FullRowSelect = true;
@@ -228,7 +240,8 @@ public class MainForm : Form
         SetUpLink(projectLink, "Project page", new Point(630, 606), AnchorStyles.Right);
         projectLink.Click += (_, _) => Process.Start(new ProcessStartInfo(AppInfo.ProjectPage) { UseShellExecute = true });
 
-        Controls.AddRange(new Control[] { title, list, details, options, status, modButton, launch, version, updateLink, removeLink, logsLink, projectLink });
+        Controls.AddRange(new Control[] { title, search, list, details, options, status, modButton, launch, version, updateLink, removeLink, logsLink, projectLink });
+        ActiveControl = list;
         ShowGames();
         Shown += async (_, _) => await LoadOnline();
         FormClosing += (_, _) => SaveSettings();
@@ -307,8 +320,15 @@ public class MainForm : Form
 
     private void ShowGames()
     {
+        all = GameRow.Find(catalog);
+        ShowFiltered();
+    }
+
+    private void ShowFiltered()
+    {
         string? selectedId = Selected?.Id;
-        rows = GameRow.Find(catalog);
+        string wanted = search.Text.Trim();
+        rows = all.Where(r => wanted.Length == 0 || r.Name.Contains(wanted, StringComparison.OrdinalIgnoreCase)).ToList();
         list.Items.Clear();
         foreach (GameRow row in rows)
         {
@@ -344,7 +364,7 @@ public class MainForm : Form
         modButton.BackColor = canInstall ? Second : Off;
         removeLink.Visible = row?.Mod != null;
 
-        details.Text = row?.Details ?? (rows.Count == 0 ? "No games are listed yet. The list of supported games comes from the internet." : string.Empty);
+        details.Text = row?.Details ?? (all.Count == 0 ? "No games are listed yet. The list of supported games comes from the internet." : rows.Count == 0 ? "No supported game matches that search." : string.Empty);
     }
 
     private void SetBusy(bool busy)
