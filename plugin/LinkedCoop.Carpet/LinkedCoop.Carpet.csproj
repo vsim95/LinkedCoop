@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>LinkedCoop.Carpet</AssemblyName>
+    <RootNamespace>LinkedCoop</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <DebugType>none</DebugType>
+    <!-- Publish-App.ps1 passes the game's own Managed folder; this default is the linked folder the launcher creates. -->
+    <Managed Condition="'$(Managed)' == ''">$(USERPROFILE)\LinkedCoop\CarpetCleaning\Carpet_Data\Managed</Managed>
+    <BepInExCore Condition="'$(BepInExCore)' == ''">$(USERPROFILE)\LinkedCoop\BambooRonin\BepInEx\core</BepInExCore>
+    <NoWarn>$(NoWarn);CS0436;MSB3277;CS1701;CS1702</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Shared with the other game mods. -->
+    <Compile Include="..\LinkedCoop.BambooRonin\Core\*.cs" Link="Core\%(Filename)%(Extension)" />
+    <Compile Include="..\LinkedCoop.BambooRonin\Game\PadBridge.cs" Link="Game\PadBridge.cs" />
+    <Compile Include="..\LinkedCoop.BambooRonin\Game\Ghost.cs" Link="Game\Ghost.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="$(BepInExCore)\BepInEx.dll" Private="false" />
+    <Reference Include="$(BepInExCore)\0Harmony.dll" Private="false" />
+    <Reference Include="$(Managed)\UnityEngine.dll" Private="false" />
+    <Reference Include="$(Managed)\UnityEngine.*.dll" Private="false" />
+    <Reference Include="$(Managed)\Unity.InputSystem.dll" Private="false" />
+    <Reference Include="$(Managed)\Assembly-CSharp.dll" Private="false" />
+    <Reference Include="$(Managed)\Assembly-CSharp-firstpass.dll" Private="false" />
+    <Reference Include="$(Managed)\UnityEngine.UI.dll" Private="false" />
+  </ItemGroup>
+
+</Project>

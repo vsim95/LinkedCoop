@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>LinkedCoop.BambooRonin</AssemblyName>
+    <RootNamespace>LinkedCoop</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <DebugType>none</DebugType>
+    <!-- The linked game folder the launcher creates. Override with -p:LinkedGameDir=... -->
+    <LinkedGameDir Condition="'$(LinkedGameDir)' == ''">$(USERPROFILE)\LinkedCoop\BambooRonin</LinkedGameDir>
+    <Managed>$(LinkedGameDir)\Bamboo Ronin_Data\Managed</Managed>
+    <NoWarn>$(NoWarn);CS0436;MSB3277;CS1701;CS1702</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="$(LinkedGameDir)\BepInEx\core\BepInEx.dll" Private="false" />
+    <Reference Include="$(LinkedGameDir)\BepInEx\core\0Harmony.dll" Private="false" />
+    <Reference Include="$(Managed)\UnityEngine.dll" Private="false" />
+    <Reference Include="$(Managed)\UnityEngine.*.dll" Private="false" />
+    <Reference Include="$(Managed)\Unity.InputSystem.dll" Private="false" />
+    <Reference Include="$(Managed)\Newtonsoft.Json.dll" Private="false" />
+    <Reference Include="$(Managed)\com.rlabrecque.steamworks.net.dll" Private="false" />
+    <Reference Include="$(Managed)\BambooRonin.Core.dll" Private="false" />
+    <Reference Include="$(Managed)\BambooRonin.Content.dll" Private="false" />
+    <Reference Include="$(Managed)\BambooRonin.Gameplay.dll" Private="false" />
+    <Reference Include="$(Managed)\BambooRonin.MainMenu.dll" Private="false" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,32 @@
+{
+    "games":  [
+                  {
+                      "id":  "bamboo-ronin",
+                      "name":  "Bamboo Ronin: The Last Cut",
+                      "steamAppId":  5399320,
+                      "version":  "1.0.0",
+                      "testedBuilds":  [
+                                           "27255386"
+                                       ],
+                      "minApp":  "1.0.0",
+                      "url":  "https://github.com/vsim95/LinkedCoop/releases/download/mods/bamboo-ronin-1.0.0.zip",
+                      "sha256":  "7061895C3C9705A02A8E3BB787C46B50082383ED9ECE8803DFDDD763E82C33EC",
+                      "size":  20031,
+                      "shares":  "Cut bamboo, coins, upgrades and abilities are shared. Player 2 joins player 1\u0027s run automatically."
+                  },
+                  {
+                      "id":  "carpet-cleaning",
+                      "name":  "Carpet Cleaning Simulator",
+                      "steamAppId":  4634560,
+                      "version":  "1.0.0",
+                      "testedBuilds":  [
+                                           "27252511"
+                                       ],
+                      "minApp":  "1.0.0",
+                      "url":  "https://github.com/vsim95/LinkedCoop/releases/download/mods/carpet-cleaning-1.0.0.zip",
+                      "sha256":  "D96DC38F2E1D2CAE7602EA3B51D04BCC78937E662D55F99DD20A7D1FADF7B14A",
+                      "size":  28486,
+                      "shares":  "Carpets, every cleaning stroke, money and the day\u0027s timer are shared. Tools, skills, upgrades and level-up picks are each player\u0027s own."
+                  }
+              ]
+}

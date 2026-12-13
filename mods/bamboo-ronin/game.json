@@ -1,0 +1,13 @@
+{
+  "name": "Bamboo Ronin: The Last Cut",
+  "version": "1.0.0",
+  "minApp": "1.0.0",
+  "testedBuilds": [
+    "27255386"
+  ],
+  "steamAppId": 5399320,
+  "exe": "Bamboo Ronin.exe",
+  "plugin": "LinkedCoop.BambooRonin.dll",
+  "linkedFolder": "BambooRonin",
+  "shares": "Cut bamboo, coins, upgrades and abilities are shared. Player 2 joins player 1's run automatically."
+}
