@@ -3,7 +3,8 @@
   "version": "1.1.0",
   "minApp": "1.0.0",
   "testedBuilds": [
-    "27255386"
+    "27255386",
+    "27359512"
   ],
   "steamAppId": 5399320,
   "exe": "Bamboo Ronin.exe",
