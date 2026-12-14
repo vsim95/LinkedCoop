@@ -21,7 +21,8 @@ public class GameRow
     public SteamGame? Install;
 
     public bool HasNewerMod => Mod != null && Online != null && AppInfo.ParseVersion(Online.Version) > AppInfo.ParseVersion(Mod.Version);
-    public bool NewerModNeedsNewerApp => Online != null && AppInfo.ParseVersion(Online.MinApp) > AppInfo.Version;
+    public bool NewerModNeedsNewerApp => Online != null &&
+        (AppInfo.ParseVersion(Online.MinApp) > AppInfo.Version || !ModLoader.IsKnown(Online.Loader));
 
     /// <summary>True when Steam has updated the game past every version this mod is known to work with.</summary>
     public bool IsGameNewerThanMod
@@ -93,33 +94,40 @@ public class GameRow
 
 public class MainForm : Form
 {
-    private static readonly Color Back = Color.FromArgb(24, 26, 31);
-    private static readonly Color Panel = Color.FromArgb(34, 37, 44);
-    private static readonly Color TextColor = Color.FromArgb(232, 234, 238);
-    private static readonly Color Muted = Color.FromArgb(140, 146, 158);
-    private static readonly Color Accent = Color.FromArgb(76, 175, 110);
-    private static readonly Color Second = Color.FromArgb(66, 120, 200);
-    private static readonly Color Warning = Color.FromArgb(230, 170, 70);
-    private static readonly Color Off = Color.FromArgb(60, 64, 72);
+    private static readonly Color Back = Look.Back;
+    private static readonly Color Panel = Look.Surface;
+    private static readonly Color TextColor = Look.Text;
+    private static readonly Color Muted = Look.Muted;
+    private static readonly Color Accent = Look.Accent;
+    private static readonly Color Second = Look.Neutral;
+    private static readonly Color Warning = Look.Warning;
+    private static readonly Color Off = Look.Off;
 
     private static readonly string[] ControlValues = { "kbm", "pad1", "pad2", "pad3", "pad4" };
+    private static readonly int[] FrameRateValues = { 0, 60, 30 };
+    private static readonly string[] GraphicsValues = { "game", "medium", "low" };
+    private static readonly string[] ModeValues = { PlayMode.Coop, PlayMode.CoopWithMods, PlayMode.SoloWithMods };
 
-    private readonly ListView list = new();
+    private readonly GameList list = new();
     private readonly Label details = new();
-    private readonly CheckBox muteMusic = new();
-    private readonly ComboBox monitor1 = new();
-    private readonly ComboBox monitor2 = new();
-    private readonly ComboBox controls1 = new();
-    private readonly ComboBox controls2 = new();
-    private readonly Button launch = new();
-    private readonly Button modButton = new();
+    private readonly Tick muteMusic = new();
+    private readonly DarkCombo monitor1 = new();
+    private readonly DarkCombo monitor2 = new();
+    private readonly DarkCombo controls1 = new();
+    private readonly DarkCombo controls2 = new();
+    private readonly DarkCombo frameRate = new();
+    private readonly DarkCombo graphics = new();
+    private readonly DarkCombo mode = new();
+    private readonly RoundButton launch = new();
+    private readonly RoundButton modButton = new();
     private readonly Label status = new();
     private readonly LinkLabel updateLink = new();
     private readonly LinkLabel removeLink = new();
 
     private readonly string appFolder = AppContext.BaseDirectory;
     private readonly Settings settings = Settings.Load();
-    private readonly TextBox search = new();
+    private readonly SearchField searchField = new();
+    private TextBox search => searchField.Box;
     /// <summary>Every known game, and the ones the search box currently lets through.</summary>
     private List<GameRow> all = new();
     private List<GameRow> rows = new();
@@ -130,12 +138,12 @@ public class MainForm : Form
     public MainForm()
     {
         Text = AppInfo.Name;
-        ClientSize = new Size(780, 640);
-        MinimumSize = new Size(700, 560);
+        ClientSize = new Size(840, 724);
+        MinimumSize = new Size(856, 660);
         StartPosition = FormStartPosition.CenterScreen;
         BackColor = Back;
         ForeColor = TextColor;
-        Font = new Font("Segoe UI", 10f);
+        Font = Look.Font(10f);
         try
         {
             Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
@@ -144,59 +152,70 @@ public class MainForm : Form
         {
         }
 
+        const int Edge = 24;
+        const int Wide = 792;
+        const AnchorStyles Top = AnchorStyles.Top, Bottom = AnchorStyles.Bottom, Left = AnchorStyles.Left, Right = AnchorStyles.Right;
+
         var title = new Label
         {
-            Text = "Pick a game to play together on this PC",
-            Font = new Font("Segoe UI Semibold", 14f),
+            Text = AppInfo.Name,
+            Font = Look.Font(17f, strong: true, heading: true),
             AutoSize = true,
-            Location = new Point(18, 14)
+            Location = new Point(Edge - 3, 16)
+        };
+        var subtitle = new Label
+        {
+            Text = "Pick a game to play together on this PC",
+            ForeColor = Muted,
+            AutoSize = true,
+            Location = new Point(Edge - 1, 52)
         };
 
         search.PlaceholderText = "Search games";
-        search.BorderStyle = BorderStyle.FixedSingle;
-        search.BackColor = Panel;
-        search.ForeColor = TextColor;
-        search.Size = new Size(220, 26);
-        search.Location = new Point(542, 16);
-        search.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        search.Font = Font;
+        searchField.Size = new Size(240, 36);
+        searchField.Location = new Point(Edge + Wide - 240, 28);
+        searchField.Anchor = Top | Right;
         search.TextChanged += (_, _) => ShowFiltered();
 
-        list.View = View.Details;
-        list.FullRowSelect = true;
-        list.MultiSelect = false;
-        list.HideSelection = false;
-        list.HeaderStyle = ColumnHeaderStyle.Nonclickable;
-        list.BorderStyle = BorderStyle.None;
-        list.BackColor = Panel;
-        list.ForeColor = TextColor;
-        list.Location = new Point(18, 52);
-        list.Size = new Size(744, 250);
-        list.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        list.Columns.Add("Game", 400);
-        list.Columns.Add("Status", 330);
-        list.SelectedIndexChanged += (_, _) => UpdateSelection();
-        list.DoubleClick += async (_, _) => await LaunchSelected();
-
-        details.Location = new Point(18, 310);
-        details.Size = new Size(744, 46);
-        details.ForeColor = Muted;
-        details.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-
-        var options = new Panel
+        var listCard = new Card
         {
-            Location = new Point(18, 362),
-            Size = new Size(744, 136),
-            BackColor = Panel,
-            Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right
+            Location = new Point(Edge, 90),
+            Size = new Size(Wide, 252),
+            Anchor = Top | Bottom | Left | Right
         };
-        var screenHead = new Label { Text = "Screen", AutoSize = true, ForeColor = Muted, Location = new Point(96, 8) };
-        var controlsHead = new Label { Text = "Controls", AutoSize = true, ForeColor = Muted, Location = new Point(296, 8) };
-        var p1 = new Label { Text = "Player 1", AutoSize = true, Location = new Point(14, 36) };
-        var p2 = new Label { Text = "Player 2", AutoSize = true, Location = new Point(14, 72) };
-        SetUpBox(monitor1, new Point(96, 32), 180);
-        SetUpBox(monitor2, new Point(96, 68), 180);
-        SetUpBox(controls1, new Point(296, 32), 250);
-        SetUpBox(controls2, new Point(296, 68), 250);
+        list.ItemHeight = 46;
+        list.Location = new Point(6, 6);
+        list.Size = new Size(Wide - 12, 240);
+        list.Anchor = Top | Bottom | Left | Right;
+        list.SelectedIndexChanged += (_, _) =>
+        {
+            list.Invalidate();
+            UpdateSelection();
+        };
+        list.DoubleClick += async (_, _) => await LaunchSelected();
+        listCard.Controls.Add(list);
+
+        details.Location = new Point(Edge + 2, 352);
+        details.Size = new Size(Wide - 4, 42);
+        details.ForeColor = Muted;
+        details.Anchor = Bottom | Left | Right;
+
+        var options = new Card
+        {
+            Location = new Point(Edge, 400),
+            Size = new Size(Wide, 194),
+            Anchor = Bottom | Left | Right
+        };
+        var screenHead = Heading("SCREEN", new Point(98, 18));
+        var controlsHead = Heading("CONTROLS", new Point(294, 18));
+        var bothHead = Heading("BOTH COPIES", new Point(586, 18));
+        var p1 = new Label { Text = "Player 1", AutoSize = true, Location = new Point(18, 48) };
+        var p2 = new Label { Text = "Player 2", AutoSize = true, Location = new Point(18, 88) };
+        SetUpBox(monitor1, new Point(96, 42), 184);
+        SetUpBox(monitor2, new Point(96, 82), 184);
+        SetUpBox(controls1, new Point(292, 42), 280);
+        SetUpBox(controls2, new Point(292, 82), 280);
         FillMonitors(monitor1, settings.Player1Screen);
         FillMonitors(monitor2, settings.Player2Screen);
         string second = settings.Player2Controls.Length > 0 ? settings.Player2Controls : "pad" + Math.Max(1, Pads.FirstConnected());
@@ -204,43 +223,62 @@ public class MainForm : Form
         FillControls(controls2, second);
         controls1.DropDown += (_, _) => FillControls(controls1, ControlValues[Math.Max(0, controls1.SelectedIndex)]);
         controls2.DropDown += (_, _) => FillControls(controls2, ControlValues[Math.Max(0, controls2.SelectedIndex)]);
+        SetUpBox(frameRate, new Point(584, 42), 190);
+        SetUpBox(graphics, new Point(584, 82), 190);
+        frameRate.Items.AddRange(new object[] { "No frame rate cap", "Cap at 60 fps", "Cap at 30 fps" });
+        frameRate.SelectedIndex = Math.Max(0, Array.IndexOf(FrameRateValues, settings.FrameRateCap));
+        graphics.Items.AddRange(new object[] { "Game's own graphics", "Medium graphics", "Low graphics" });
+        graphics.SelectedIndex = Math.Max(0, Array.IndexOf(GraphicsValues, settings.Graphics));
+        var divider = new Divider { Location = new Point(18, 130), Width = Wide - 36, Anchor = Top | Left | Right };
+        var modeLabel = new Label { Text = "Play as", AutoSize = true, Location = new Point(18, 152) };
+        SetUpBox(mode, new Point(96, 146), 184);
+        mode.Items.AddRange(new object[] { "Co-op", "Co-op with mods", "Single player with mods" });
+        mode.SelectedIndex = Math.Max(0, Array.IndexOf(ModeValues, settings.PlayMode));
+        mode.SelectedIndexChanged += (_, _) => UpdateSelection();
         muteMusic.Text = "Mute music on player 2's copy (both play the same music)";
         muteMusic.AutoSize = true;
         muteMusic.Checked = settings.MutePlayer2Music;
-        muteMusic.Location = new Point(14, 104);
-        options.Controls.AddRange(new Control[] { screenHead, controlsHead, p1, p2, monitor1, monitor2, controls1, controls2, muteMusic });
+        muteMusic.Location = new Point(294, 149);
+        options.Controls.AddRange(new Control[] { screenHead, controlsHead, p1, p2, monitor1, monitor2, controls1, controls2, bothHead, frameRate, graphics, divider, muteMusic, modeLabel, mode });
 
-        status.Location = new Point(18, 510);
-        status.Size = new Size(400, 62);
+        status.Location = new Point(Edge + 2, 606);
+        status.Size = new Size(420, 58);
         status.ForeColor = Muted;
         status.TextAlign = ContentAlignment.MiddleLeft;
-        status.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+        status.Anchor = Bottom | Left | Right;
 
-        SetUpButton(modButton, "Install mod", Second, new Point(430, 518), 150);
+        SetUpButton(modButton, "Install mod", Second, new Point(Edge + Wide - 180 - 12 - 150, 614), 150);
         modButton.Click += async (_, _) => await InstallSelected();
-        SetUpButton(launch, "Start co-op", Accent, new Point(592, 518), 170);
+        SetUpButton(launch, "Start co-op", Accent, new Point(Edge + Wide - 180, 614), 180);
+        launch.Ink = Look.AccentInk;
         launch.Click += async (_, _) => await LaunchSelected();
 
+        var footFont = Look.Font(9f);
         var version = new Label
         {
             Text = $"{AppInfo.Name} {AppInfo.VersionText}",
+            Font = footFont,
             AutoSize = true,
-            ForeColor = Muted,
-            Location = new Point(18, 606),
-            Anchor = AnchorStyles.Bottom | AnchorStyles.Left
+            ForeColor = Look.Faint,
+            Location = new Point(Edge + 2, 688),
+            Anchor = Bottom | Left
         };
-        SetUpLink(updateLink, "Check for updates", new Point(150, 606), AnchorStyles.Left);
+        SetUpLink(updateLink, "Check for updates", new Point(Edge + 120, 688), Left);
         updateLink.Click += async (_, _) => await CheckForUpdate(isAsked: true);
-        SetUpLink(removeLink, "Remove mod", new Point(430, 606), AnchorStyles.Right);
+        SetUpLink(removeLink, "Remove mod", new Point(Edge + Wide - 268, 688), Right);
         removeLink.Click += (_, _) => RemoveSelected();
         var logsLink = new LinkLabel();
-        SetUpLink(logsLink, "Open logs", new Point(540, 606), AnchorStyles.Right);
+        SetUpLink(logsLink, "Open logs", new Point(Edge + Wide - 166, 688), Right);
         logsLink.Click += (_, _) => OpenLogs();
         var projectLink = new LinkLabel();
-        SetUpLink(projectLink, "Project page", new Point(630, 606), AnchorStyles.Right);
+        SetUpLink(projectLink, "Project page", new Point(Edge + Wide - 84, 688), Right);
         projectLink.Click += (_, _) => Process.Start(new ProcessStartInfo(AppInfo.ProjectPage) { UseShellExecute = true });
+        foreach (LinkLabel link in new[] { updateLink, removeLink, logsLink, projectLink })
+        {
+            link.Font = footFont;
+        }
 
-        Controls.AddRange(new Control[] { title, search, list, details, options, status, modButton, launch, version, updateLink, removeLink, logsLink, projectLink });
+        Controls.AddRange(new Control[] { title, subtitle, searchField, listCard, details, options, status, modButton, launch, version, updateLink, removeLink, logsLink, projectLink });
         ActiveControl = list;
         ShowGames();
         Shown += async (_, _) => await LoadOnline();
@@ -249,24 +287,29 @@ public class MainForm : Form
 
     // ---- Building blocks ----
 
-    private void SetUpBox(ComboBox box, Point location, int width)
+    protected override void OnHandleCreated(EventArgs e)
     {
-        box.DropDownStyle = ComboBoxStyle.DropDownList;
-        box.FlatStyle = FlatStyle.Flat;
-        box.BackColor = Back;
-        box.ForeColor = TextColor;
+        base.OnHandleCreated(e);
+        Look.DarkTitleBar(Handle);
+    }
+
+    private static Label Heading(string text, Point location)
+    {
+        return new Label { Text = text, Font = Look.Font(8f, strong: true), ForeColor = Look.Faint, AutoSize = true, Location = location };
+    }
+
+    private static void SetUpBox(DarkCombo box, Point location, int width)
+    {
+        box.ItemHeight = 26;
         box.Location = location;
         box.Width = width;
     }
 
-    private static void SetUpButton(Button button, string text, Color color, Point location, int width)
+    private static void SetUpButton(RoundButton button, string text, Color color, Point location, int width)
     {
         button.Text = text;
-        button.Font = new Font("Segoe UI Semibold", 11f);
-        button.FlatStyle = FlatStyle.Flat;
-        button.FlatAppearance.BorderSize = 0;
+        button.Font = Look.Font(10.5f, strong: true);
         button.BackColor = color;
-        button.ForeColor = Color.White;
         button.Size = new Size(width, 44);
         button.Location = location;
         button.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
@@ -284,7 +327,7 @@ public class MainForm : Form
         link.Anchor = AnchorStyles.Bottom | side;
     }
 
-    private static void FillMonitors(ComboBox box, int wanted)
+    private static void FillMonitors(DarkCombo box, int wanted)
     {
         // Same order the game mod uses: the main screen first, then left to right.
         var screens = Screen.AllScreens.OrderByDescending(s => s.Primary).ThenBy(s => s.Bounds.X).ToList();
@@ -295,7 +338,7 @@ public class MainForm : Form
         box.SelectedIndex = Math.Clamp(wanted - 1, 0, box.Items.Count - 1);
     }
 
-    private static void FillControls(ComboBox box, string wanted)
+    private static void FillControls(DarkCombo box, string wanted)
     {
         box.Items.Clear();
         box.Items.Add("Keyboard and mouse");
@@ -313,6 +356,9 @@ public class MainForm : Form
         settings.Player1Controls = ControlValues[Math.Max(0, controls1.SelectedIndex)];
         settings.Player2Controls = ControlValues[Math.Max(0, controls2.SelectedIndex)];
         settings.MutePlayer2Music = muteMusic.Checked;
+        settings.FrameRateCap = FrameRateValues[Math.Max(0, frameRate.SelectedIndex)];
+        settings.Graphics = GraphicsValues[Math.Max(0, graphics.SelectedIndex)];
+        settings.PlayMode = CurrentMode;
         settings.Save();
     }
 
@@ -334,28 +380,39 @@ public class MainForm : Form
         {
             Color color = row.State switch
             {
-                GameState.Ready => TextColor,
+                GameState.Ready => Accent,
                 GameState.GameUpdated or GameState.ModUpdateAvailable => Warning,
                 _ => Muted
             };
-            list.Items.Add(new ListViewItem(new[] { row.Name, row.StateText }) { ForeColor = color });
+            list.Items.Add(new GameLine(row.Name, row.StateText, color));
         }
         if (list.Items.Count > 0)
         {
-            int index = Math.Max(0, rows.FindIndex(r => r.Id == selectedId));
-            list.Items[index].Selected = true;
+            list.SelectedIndex = Math.Max(0, rows.FindIndex(r => r.Id == selectedId));
         }
         UpdateSelection();
     }
 
-    private GameRow? Selected => list.SelectedIndices.Count == 0 ? null : rows[list.SelectedIndices[0]];
+    private GameRow? Selected => list.SelectedIndex >= 0 && list.SelectedIndex < rows.Count ? rows[list.SelectedIndex] : null;
+
+    private string CurrentMode => ModeValues[Math.Max(0, mode.SelectedIndex)];
 
     private void UpdateSelection()
     {
         GameRow? row = Selected;
-        bool canStart = !isBusy && row is { Mod: not null, Install: not null };
+        string playMode = CurrentMode;
+        bool isSolo = PlayMode.IsSolo(playMode);
+        // The "with mods" ways of playing need the game to have extra mods besides the co-op one.
+        bool lacksMods = PlayMode.UsesExtraMods(playMode) && row?.Mod is { HasExtraMods: false };
+        bool canStart = !isBusy && row is { Mod: not null, Install: not null } && !lacksMods;
+        launch.Text = isSolo ? "Start game" : "Start co-op";
         launch.Enabled = canStart;
         launch.BackColor = canStart ? Accent : Off;
+        // Screens, controls and the lighter-copy choices are carried out by the co-op mod, which single player leaves out.
+        foreach (Control box in new Control[] { monitor1, monitor2, controls1, controls2, frameRate, graphics, muteMusic })
+        {
+            box.Enabled = !isSolo;
+        }
 
         bool canInstall = !isBusy && row?.Online != null && (row.Mod == null || row.HasNewerMod) && !row.NewerModNeedsNewerApp;
         modButton.Text = row?.Mod == null ? "Install mod" : "Update mod";
@@ -364,7 +421,9 @@ public class MainForm : Form
         modButton.BackColor = canInstall ? Second : Off;
         removeLink.Visible = row?.Mod != null;
 
-        details.Text = row?.Details ?? (all.Count == 0 ? "No games are listed yet. The list of supported games comes from the internet." : rows.Count == 0 ? "No supported game matches that search." : string.Empty);
+        details.Text = lacksMods && row!.Install != null
+            ? $"There are no extra mods for {row.Name} yet, so it can only be started as plain co-op. Set \"Play as\" to \"Co-op\"."
+            : row?.Details ?? (all.Count == 0 ? "No games are listed yet. The list of supported games comes from the internet." : rows.Count == 0 ? "No supported game matches that search." : string.Empty);
     }
 
     private void SetBusy(bool busy)
@@ -524,21 +583,23 @@ public class MainForm : Form
         {
             return;
         }
-        if (monitor1.SelectedIndex == monitor2.SelectedIndex && monitor1.Items.Count > 1)
+        string playMode = CurrentMode;
+        bool isSolo = PlayMode.IsSolo(playMode);
+        if (!isSolo && monitor1.SelectedIndex == monitor2.SelectedIndex && monitor1.Items.Count > 1)
         {
             status.Text = "Pick a different screen for each player.";
             return;
         }
         string first = ControlValues[Math.Max(0, controls1.SelectedIndex)];
         string second = ControlValues[Math.Max(0, controls2.SelectedIndex)];
-        if (first == second)
+        if (!isSolo && first == second)
         {
             status.Text = first == "kbm"
                 ? "Only one player can use the keyboard and mouse. Give the other player a controller."
                 : "Both players are set to the same controller. Give each player their own.";
             return;
         }
-        foreach (string choice in new[] { first, second })
+        foreach (string choice in isSolo ? Array.Empty<string>() : new[] { first, second })
         {
             if (choice != "kbm" && !Pads.IsConnected(int.Parse(choice[3..])))
             {
@@ -549,7 +610,7 @@ public class MainForm : Form
         if (row.State == GameState.GameUpdated)
         {
             DialogResult answer = MessageBox.Show(this,
-                $"Steam has updated {row.Name} since this mod was tested, and an updated mod is pending.\n\nCo-op may not work properly until then. Start anyway?",
+                $"Steam has updated {row.Name} since this mod was tested, and an updated mod is pending.\n\nIt may not work properly until then. Start anyway?",
                 "Game was updated", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
             if (answer != DialogResult.Yes)
             {
@@ -562,7 +623,10 @@ public class MainForm : Form
             Player2Controls = second,
             Player2Music = muteMusic.Checked ? 0 : 1,
             Player1Monitor = monitor1.SelectedIndex + 1,
-            Player2Monitor = monitor2.SelectedIndex + 1
+            Player2Monitor = monitor2.SelectedIndex + 1,
+            FrameRateCap = FrameRateValues[Math.Max(0, frameRate.SelectedIndex)],
+            Graphics = GraphicsValues[Math.Max(0, graphics.SelectedIndex)],
+            Mode = playMode
         };
         SaveSettings();
         SetBusy(true);

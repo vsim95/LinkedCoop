@@ -34,19 +34,41 @@ if (-not $carpetManaged) { $carpetManaged = Join-Path $linkedHome 'CarpetCleanin
 dotnet build -c Release -nologo -v q "-p:Managed=$carpetManaged" (Join-Path $root 'plugin\LinkedCoop.Carpet')
 if ($LASTEXITCODE -ne 0) { throw 'The Carpet Cleaning Simulator mod did not build.' }
 
+$landscaperManaged = Join-Path $steamCommon 'Landscaper Simulator\Landscaper Simulator_Data\Managed'
+if (-not (Test-Path $landscaperManaged)) { $landscaperManaged = Join-Path $linkedHome 'LandscaperSimulator\Landscaper Simulator_Data\Managed' }
+dotnet build -c Release -nologo -v q "-p:Managed=$landscaperManaged" (Join-Path $root 'plugin\LinkedCoop.Landscaper')
+if ($LASTEXITCODE -ne 0) { throw 'The Landscaper Simulator mod did not build.' }
+
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 # A mod version that is already released keeps its released download, so rebuilding does not change what the list points to.
+# "Released" is the list as last committed: the copy in this folder also holds versions that were only built here,
+# and every rebuild of those makes a different zip.
 $catalogFile = Join-Path $root 'catalog.json'
 $released = @()
-if (Test-Path $catalogFile) { $released = @((Get-Content $catalogFile -Raw -Encoding UTF8 | ConvertFrom-Json).games) }
+$committed = $null
+try { $committed = (& git -C $root show HEAD:catalog.json 2>$null) -join "`n" } catch { }
+if ($LASTEXITCODE -eq 0 -and $committed) { $released = @(($committed | ConvertFrom-Json).games) }
+elseif (Test-Path $catalogFile) { $released = @((Get-Content $catalogFile -Raw -Encoding UTF8 | ConvertFrom-Json).games) }
 $games = @()
 foreach ($folder in Get-ChildItem (Join-Path $root 'mods') -Directory) {
     $info = Get-Content (Join-Path $folder.FullName 'game.json') -Raw -Encoding UTF8 | ConvertFrom-Json
     $project = [IO.Path]::GetFileNameWithoutExtension($info.plugin)
     $stage = Join-Path $dist "stage\$($folder.Name)"
     New-Item -ItemType Directory -Force $stage | Out-Null
-    Copy-Item (Join-Path $folder.FullName 'game.json') $stage
-    Copy-Item (Join-Path $root "plugin\$project\bin\Release\$($info.plugin)") $stage
+    # Everything in the game's mods folder goes into the zip as it is: game.json, and any ready-made files of extra mods.
+    Copy-Item (Join-Path $folder.FullName '*') $stage -Recurse -Force
+    # The files game.json lists that are not there already are built ones, taken from the co-op mod's build output.
+    $listed = @($info.plugin)
+    if ($info.files) { $listed += @($info.files | ForEach-Object { $_.from }) }
+    if ($info.mods) { $listed += @($info.mods | ForEach-Object { $_.files } | ForEach-Object { $_.from }) }
+    foreach ($name in $listed | Where-Object { $_ } | Select-Object -Unique) {
+        $target = Join-Path $stage $name
+        if (Test-Path $target) { continue }
+        $built = Join-Path $root "plugin\$project\bin\Release\$name"
+        if (-not (Test-Path $built)) { throw "$($folder.Name): game.json lists $name, which is neither in mods\$($folder.Name) nor in the build output." }
+        New-Item -ItemType Directory -Force (Split-Path $target) | Out-Null
+        Copy-Item $built $target
+    }
     $zipName = "$($folder.Name)-$($info.version).zip"
     $zip = Join-Path $dist "mods\$zipName"
     [IO.Compression.ZipFile]::CreateFromDirectory($stage, $zip)
@@ -58,6 +80,7 @@ foreach ($folder in Get-ChildItem (Join-Path $root 'mods') -Directory) {
         version      = $info.version
         testedBuilds = @($info.testedBuilds)
         minApp       = $info.minApp
+        loader       = if ($info.loader) { $info.loader } else { 'bepinex5' }
         url          = "https://github.com/$repo/releases/download/mods/$zipName"
         sha256       = if ($same) { $same.sha256 } else { (Get-FileHash $zip -Algorithm SHA256).Hash }
         size         = if ($same) { $same.size } else { (Get-Item $zip).Length }
@@ -95,7 +118,7 @@ foreach ($old in 'games', 'loaders') {
 foreach ($game in $games) {
     $target = Join-Path $linkedHome "mods\$($game.id)"
     New-Item -ItemType Directory -Force $target | Out-Null
-    Copy-Item (Join-Path $dist "stage\$($game.id)\*") $target -Force
+    Copy-Item (Join-Path $dist "stage\$($game.id)\*") $target -Recurse -Force
 }
 $loader = Get-ChildItem (Join-Path $root 'downloads\bepinex') -Filter 'BepInEx_win_x64_*.zip' -ErrorAction SilentlyContinue | Select-Object -First 1
 if ($loader) {
@@ -110,6 +133,9 @@ $shortcutPath = Join-Path $desktop 'LinkedCoop.lnk'
 $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcutPath)
 $shortcut.TargetPath = Join-Path $app 'LinkedCoop.exe'
 $shortcut.WorkingDirectory = $app
+# The icon as its own file: Windows keeps showing a program's old icon from its cache after the program changes.
+Copy-Item (Join-Path $root 'launcher\LinkedCoop.Launcher\app.ico') (Join-Path $app 'LinkedCoop.ico') -Force
+$shortcut.IconLocation = (Join-Path $app 'LinkedCoop.ico') + ',0'
 $shortcut.Description = 'Play single-player games together on one PC'
 $shortcut.Save()
 

@@ -73,6 +73,12 @@ namespace LinkedCoop.Game
             }
         }
 
+        /// <summary>The stand-in controller the game sees, or null when the controller is not read directly.</summary>
+        public static Gamepad Device => virtualPad;
+
+        /// <summary>When (unscaled game time) the player last moved or pressed something on the controller.</summary>
+        public static float LastInputAt { get; private set; } = -100f;
+
         private static void Poll()
         {
             if (virtualPad == null || !virtualPad.added)
@@ -110,6 +116,11 @@ namespace LinkedCoop.Game
             foreach ((ushort mask, GamepadButton button) in ButtonMap)
             {
                 gamepadState = gamepadState.WithButton(button, (pad.Buttons & mask) != 0);
+            }
+            if (pad.Buttons != 0 || gamepadState.leftStick.sqrMagnitude > 0.1f || gamepadState.rightStick.sqrMagnitude > 0.1f ||
+                gamepadState.leftTrigger > 0.3f || gamepadState.rightTrigger > 0.3f)
+            {
+                LastInputAt = Time.unscaledTime;
             }
             InputSystem.QueueStateEvent(virtualPad, gamepadState);
             if (!hasLoggedBackgroundInput && !Application.isFocused)

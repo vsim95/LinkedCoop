@@ -1,6 +1,6 @@
 {
   "name": "Carpet Cleaning Simulator",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minApp": "1.0.0",
   "testedBuilds": [
     "27252511"
@@ -8,7 +8,11 @@
   "steamAppId": 4634560,
   "exe": "Carpet.exe",
   "gameSubfolder": "SteamBuild",
+  "loader": "bepinex5",
   "plugin": "LinkedCoop.Carpet.dll",
+  "files": [
+    { "from": "LinkedCoop.Carpet.dll", "to": "BepInEx/plugins/LinkedCoop.Carpet.dll" }
+  ],
   "linkedFolder": "CarpetCleaning",
   "shares": "Carpets, every cleaning stroke, bubbles, fans and the hydrant, money and the day's timer are shared. Tools, skills, upgrades and level-up picks are each player's own.",
   "afterStart": "Each player presses Continue (or New Game) on their own title screen; the link starts once both are in the workshop."

@@ -16,6 +16,8 @@ public class CatalogEntry
     public List<string> TestedBuilds { get; set; } = new();
     /// <summary>The oldest app version that can run this mod.</summary>
     public string MinApp { get; set; } = string.Empty;
+    /// <summary>The mod loader this mod version needs; empty = BepInEx 5.</summary>
+    public string Loader { get; set; } = string.Empty;
     public string Url { get; set; } = string.Empty;
     public string Sha256 { get; set; } = string.Empty;
     public long Size { get; set; }

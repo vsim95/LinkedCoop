@@ -24,6 +24,7 @@
     <Reference Include="$(Managed)\Unity.InputSystem.dll" Private="false" />
     <Reference Include="$(Managed)\Newtonsoft.Json.dll" Private="false" />
     <Reference Include="$(Managed)\com.rlabrecque.steamworks.net.dll" Private="false" />
+    <Reference Include="$(Managed)\DCDev.GameSettings.dll" Private="false" />
     <Reference Include="$(Managed)\BambooRonin.Core.dll" Private="false" />
     <Reference Include="$(Managed)\BambooRonin.Content.dll" Private="false" />
     <Reference Include="$(Managed)\BambooRonin.Gameplay.dll" Private="false" />

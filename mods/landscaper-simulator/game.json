@@ -1,0 +1,18 @@
+{
+  "name": "Landscaper Simulator",
+  "version": "1.0.0",
+  "minApp": "1.0.0",
+  "testedBuilds": [
+    "25905036"
+  ],
+  "steamAppId": 3959530,
+  "exe": "Landscaper Simulator.exe",
+  "loader": "bepinex5",
+  "plugin": "LinkedCoop.Landscaper.dll",
+  "files": [
+    { "from": "LinkedCoop.Landscaper.dll", "to": "BepInEx/plugins/LinkedCoop.Landscaper.dll" }
+  ],
+  "linkedFolder": "LandscaperSimulator",
+  "shares": "Weeds, trash, pressure washing, mowing, money, tool upgrades and stars are shared. Player 1 picks the level and player 2 joins it automatically.",
+  "afterStart": "Player 1 picks a level from the menu. Player 2 only needs to get past the opening screen to the menu, and is taken into the level from there."
+}

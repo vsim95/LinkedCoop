@@ -11,6 +11,12 @@ public class Settings
     public string Player1Controls { get; set; } = "kbm";
     public string Player2Controls { get; set; } = string.Empty;
     public bool MutePlayer2Music { get; set; } = true;
+    /// <summary>Most frames a second each copy draws: 0 (no cap), 60 or 30.</summary>
+    public int FrameRateCap { get; set; }
+    /// <summary>"game" (leave the game's own graphics settings), "medium" or "low".</summary>
+    public string Graphics { get; set; } = "game";
+    /// <summary>"coop", "coop-mods" (co-op plus the game's extra mods) or "solo-mods" (one copy with the extra mods).</summary>
+    public string PlayMode { get; set; } = "coop";
     public bool CheckForUpdates { get; set; } = true;
     /// <summary>An app version the user chose not to be asked about again.</summary>
     public string SkippedVersion { get; set; } = string.Empty;

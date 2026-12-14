@@ -17,6 +17,10 @@ namespace LinkedCoop.Core
         public int Monitor;
         /// <summary>Music volume 0..1, negative = leave the game's setting.</summary>
         public float Music = -1f;
+        /// <summary>Most frames a second this copy draws; 0 = leave the game's own setting.</summary>
+        public int Fps;
+        /// <summary>"medium" or "low" turns this copy's graphics down; empty = leave the game's own settings.</summary>
+        public string Graphics = string.Empty;
         /// <summary>Test aid: this copy walks and swings by itself.</summary>
         public bool Bot;
         /// <summary>Test aid: the host starts a new run from the menu by itself once the guest is connected.</summary>
@@ -39,6 +43,8 @@ namespace LinkedCoop.Core
                     case "--coop-pad": int.TryParse(next, out config.Pad); break;
                     case "--coop-monitor": int.TryParse(next, out config.Monitor); break;
                     case "--coop-music": float.TryParse(next, NumberStyles.Float, CultureInfo.InvariantCulture, out config.Music); break;
+                    case "--coop-fps": int.TryParse(next, out config.Fps); break;
+                    case "--coop-graphics": if (next != null) config.Graphics = next.ToLowerInvariant(); break;
                     case "--coop-bot": config.Bot = true; break;
                     case "--coop-autostart": config.AutoStart = true; break;
                 }

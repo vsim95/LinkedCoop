@@ -33,7 +33,7 @@ namespace LinkedCoop
                 return;
             }
             OpenLog();
-            Log($"Player {Config.Player} ({(Config.IsHost ? "host" : "guest")}), input '{Config.Input}', port {Config.Port}, monitor {Config.Monitor}.");
+            Log($"Player {Config.Player} ({(Config.IsHost ? "host" : "guest")}), input '{Config.Input}', port {Config.Port}, monitor {Config.Monitor}, frame rate cap {(Config.Fps > 0 ? Config.Fps.ToString() : "none")}, graphics '{(Config.Graphics.Length > 0 ? Config.Graphics : "game's own")}'.");
 
             SaveRedirect.Prepare(Config);
             harmony = new Harmony("linkedcoop.bambooronin");
@@ -58,6 +58,7 @@ namespace LinkedCoop
                 // so everything that needs a running engine starts on the first frame.
                 isStarted = true;
                 InputSplit.Apply(Config);
+                Performance.Start();
                 Session.Start(Config);
                 StartCoroutine(PlaceWindow());
                 StartCoroutine(KeepMusicVolume());
