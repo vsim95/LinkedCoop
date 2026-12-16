@@ -1,5 +1,7 @@
 # LinkedCoop
 
+[![Join the Discord](https://img.shields.io/badge/Discord-Join%20the%20server-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/JkwSmmMqXV)
+
 Play single-player Steam games in co-op on one PC.
 
 LinkedCoop runs the game twice, one copy on each monitor, and links the two so you're both playing in the same world.
