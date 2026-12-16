@@ -135,7 +135,7 @@ namespace LinkedCoop.Game
             if (isAirborne)
             {
                 // It is still tumbling in the other copy: here it simply lies on the ground below.
-                position = (Vector3)GetRestPositionMethod.Invoke(manager, new object[] { position, radius });
+                position = GetRestPosition(manager, position, radius);
                 rotation = Quaternion.Euler(90f, Random.Range(0f, 360f), 0f);
             }
             var pickup = (SegmentPickup)GetPickupMethod.Invoke(manager, null);
@@ -145,6 +145,20 @@ namespace LinkedCoop.Game
             incomingId = id;
             AddActiveMethod.Invoke(manager, new object[] { pickup });
             Added++;
+        }
+
+        /// <summary>Any settings a game update adds to this step are left at the game's own defaults.</summary>
+        private static Vector3 GetRestPosition(CutPieceManager manager, Vector3 position, float radius)
+        {
+            ParameterInfo[] parameters = GetRestPositionMethod.GetParameters();
+            var arguments = new object[parameters.Length];
+            arguments[0] = position;
+            arguments[1] = radius;
+            for (int i = 2; i < parameters.Length; i++)
+            {
+                arguments[i] = parameters[i].DefaultValue;
+            }
+            return (Vector3)GetRestPositionMethod.Invoke(manager, arguments);
         }
 
         private static void ApplyRemove(int id)
