@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "minApp": "1.0.0",
   "testedBuilds": [
-    "25905036"
+    "25905036",
+    "27435574"
   ],
   "steamAppId": 3959530,
   "exe": "Landscaper Simulator.exe",

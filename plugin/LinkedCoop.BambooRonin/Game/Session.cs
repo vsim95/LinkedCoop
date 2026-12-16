@@ -30,6 +30,7 @@ namespace LinkedCoop.Game
         private const byte MsgAbility = 8;
         private const byte MsgPose = 9;
         private const byte MsgQuit = 10;
+        private const byte MsgUproot = 13; // 11 and 12 are PickupSync's.
 
         private static bool isQuittingWithHost;
 
@@ -353,6 +354,10 @@ namespace LinkedCoop.Game
                         cutsReceived++;
                         break;
                     }
+                    case MsgUproot:
+                        context.BambooFieldManager.TryUproot(new StalkHandle(reader.ReadInt32(), reader.ReadInt32()));
+                        cutsReceived++;
+                        break;
                     case MsgRegrow:
                         context.BambooFieldManager.TryRegrowStalk(new StalkHandle(reader.ReadInt32(), reader.ReadInt32()));
                         break;
@@ -366,7 +371,10 @@ namespace LinkedCoop.Game
                         ProgressionManager progression = context.ProgressionManager;
                         if (level > progression.GetLevel(upgrade))
                         {
-                            progression.GrantUpgradeLevels(upgrade, level - progression.GetLevel(upgrade));
+                            if (progression.GrantUpgradeLevels(upgrade, level - progression.GetLevel(upgrade)) == 0)
+                            {
+                                SetEndlessLevel(progression, upgrade, level);
+                            }
                             Plugin.Log($"Upgrade from the other player: {upgrade} is now level {progression.GetLevel(upgrade)}.");
                         }
                         break;
@@ -442,6 +450,22 @@ namespace LinkedCoop.Game
             changed?.Invoke(currency);
         }
 
+        /// <summary>The game refuses to hand out levels of an endless upgrade, so this does what buying one does, without the price.</summary>
+        private static void SetEndlessLevel(ProgressionManager progression, EUpgrade upgrade, int level)
+        {
+            Traverse access = Traverse.Create(progression);
+            UpgradeSettings settings = access.Field("settingsByUpgrade").GetValue<UpgradeSettings[]>()[(int)upgrade];
+            if (!settings || !settings.IsEndless)
+            {
+                return;
+            }
+            access.Field("levels").GetValue<int[]>()[(int)upgrade] = level;
+            access.Field("isOpened").GetValue<bool[]>()[(int)upgrade] = true;
+            access.Method("UpdateEndlessEffects").GetValue();
+            var bought = access.Field("OnUpgradeBought").GetValue() as Action<EUpgrade, int>;
+            bought?.Invoke(upgrade, level);
+        }
+
         private static void SendPose()
         {
             if (Time.unscaledTime < nextPoseTime || !context.Player || !context.MainCamera)
@@ -511,6 +535,24 @@ namespace LinkedCoop.Game
                 if (__result)
                 {
                     SendCut(handle, worldPlane, isTrim: true);
+                }
+            }
+        }
+
+        /// <summary>The Last Cut ability takes whole stalks out of the ground instead of cutting them.</summary>
+        [HarmonyPatch(typeof(BambooFieldManager), nameof(BambooFieldManager.TryUproot))]
+        private static class UprootPatch
+        {
+            private static void Postfix(StalkHandle handle, bool __result)
+            {
+                if (__result && CanSend)
+                {
+                    cutsSent++;
+                    link.Send(MsgUproot, writer =>
+                    {
+                        writer.Write(handle.Chunk);
+                        writer.Write(handle.Index);
+                    });
                 }
             }
         }

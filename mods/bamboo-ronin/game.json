@@ -1,10 +1,9 @@
 {
   "name": "Bamboo Ronin: The Last Cut",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "minApp": "1.0.0",
   "testedBuilds": [
-    "27255386",
-    "27359512"
+    "27416556"
   ],
   "steamAppId": 5399320,
   "exe": "Bamboo Ronin.exe",
