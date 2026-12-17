@@ -101,3 +101,27 @@ The fields of each message are defined where it is sent and read in that mod's s
 | 15 | BubbleCollect |
 | 16 | BubbleState |
 | 17 | BubbleMoves |
+
+### Scritchy Scratchy (`plugin/LinkedCoop.Scritchy/Game/Session.cs`)
+
+| Type | Name |
+| --- | --- |
+| 2 | SnapshotRequest |
+| 3 | Snapshot |
+| 4 | Table |
+| 5 | Money |
+| 6 | Cursor |
+| 8 | Quit |
+| 20 | ItemAdd |
+| 21 | ItemRemove |
+| 22 | ItemMove |
+| 23 | Open |
+| 24 | Hide |
+| 25 | Use |
+| 26 | CashOut |
+| 27 | Buy |
+| 28 | TrashItem |
+| 29 | TrashTicket |
+
+Types from 20 up are things a player did. Both copies count them, and Table and Money carry how many of player 2's
+player 1 had handled, so player 2 ignores a correction that is older than its own last action.

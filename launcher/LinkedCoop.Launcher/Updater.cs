@@ -50,7 +50,7 @@ public static class Updater
         {
             throw new InvalidOperationException("The update points somewhere unexpected, so it was not downloaded.");
         }
-        byte[] bytes = await AppInfo.Http.GetByteArrayAsync(update.Url);
+        byte[] bytes = await AppInfo.Downloads.GetByteArrayAsync(update.Url);
         if (update.Sha256.Length == 64 &&
             !Convert.ToHexString(SHA256.HashData(bytes)).Equals(update.Sha256, StringComparison.OrdinalIgnoreCase))
         {

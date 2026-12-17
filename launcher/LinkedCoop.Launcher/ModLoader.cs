@@ -16,6 +16,11 @@ public class LoaderInfo
     /// <summary>A settings file written the first time, relative to the game folder; empty = none.</summary>
     public string ConfigFile = string.Empty;
     public string ConfigText = string.Empty;
+    /// <summary>
+    /// A game file whose change means the loader has to prepare itself again; empty = it never does. The app then starts
+    /// one hidden copy with "--coop-prepare" first, which the co-op mod closes as soon as the loader is done.
+    /// </summary>
+    public string PreparesFor = string.Empty;
 }
 
 /// <summary>
@@ -43,6 +48,19 @@ public static class ModLoader
             Marker = "BepInEx/core/BepInEx.dll",
             ConfigFile = "BepInEx/config/BepInEx.cfg",
             ConfigText = "[Chainloader]\r\nHideManagerGameObject = true\r\n"
+        },
+        // BepInEx 6: Unity games built with IL2CPP. There is no finished release of it yet, so this is one exact build.
+        new LoaderInfo
+        {
+            Id = "bepinex6-il2cpp",
+            Name = "BepInEx 6",
+            FileName = "BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793.zip",
+            Url = "https://builds.bepinex.dev/projects/bepinex_be/793/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793%2Bdbc82f0.zip",
+            Sha256 = "5B63D7D0E92A2448CCD13B738FF95FF1CC1026C6D718555D4DF8E6C824953AC4",
+            Marker = "BepInEx/core/BepInEx.Unity.IL2CPP.dll",
+            ConfigFile = "BepInEx/config/BepInEx.cfg",
+            ConfigText = "[Logging.Console]\r\nEnabled = false\r\n",
+            PreparesFor = "GameAssembly.dll"
         }
     };
 
@@ -82,7 +100,7 @@ public static class ModLoader
         byte[] bytes;
         try
         {
-            bytes = await AppInfo.Http.GetByteArrayAsync(loader.Url);
+            bytes = await AppInfo.Downloads.GetByteArrayAsync(loader.Url);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
