@@ -30,6 +30,7 @@ internal static class Program
     /// Checks that work without opening a window; what they find is written to the file named last.
     ///   --list file          what the game list would show
     ///   --install id file    download and install one game's mod
+    ///   --prepare id file    get an installed game's linked folder ready without starting it
     ///   --update-app file    look for a newer app version and switch to it
     /// </summary>
     private static async Task<int> RunWithoutWindow(string[] args)
@@ -58,6 +59,12 @@ internal static class Program
                     CatalogEntry entry = (await Catalog.FetchAsync()).Games.First(g => g.Id == args[1]);
                     await ModStore.InstallAsync(entry);
                     lines.Add($"installed {entry.Id} {entry.Version}");
+                    break;
+                case "--prepare":
+                    CoopGame game = CoopGame.LoadAll(AppInfo.ModsFolder).First(g => g.Id == args[1]);
+                    GameRow found = GameRow.Find(null).First(row => row.Mod?.Id == game.Id);
+                    string folder = await CoopLauncher.PrepareAsync(game, game.GetGameFolder(found.Install!), PlayMode.Coop, lines.Add);
+                    lines.Add($"ready in {folder}");
                     break;
                 case "--update-app":
                     AppUpdate? update = await Updater.CheckAsync();

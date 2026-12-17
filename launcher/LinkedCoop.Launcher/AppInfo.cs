@@ -32,11 +32,13 @@ public static class AppInfo
     public static string ModsFolder => Path.Combine(Home, "mods");
     public static string SettingsFile => Path.Combine(Home, "settings.json");
 
-    public static readonly HttpClient Http = CreateHttp();
+    public static readonly HttpClient Http = CreateHttp(TimeSpan.FromSeconds(60));
+    /// <summary>For the big files (a mod loader, the app itself), which a slow connection needs longer for.</summary>
+    public static readonly HttpClient Downloads = CreateHttp(TimeSpan.FromMinutes(15));
 
-    private static HttpClient CreateHttp()
+    private static HttpClient CreateHttp(TimeSpan timeout)
     {
-        var http = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
+        var http = new HttpClient { Timeout = timeout };
         http.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue(Name, "1.0"));
         return http;
     }

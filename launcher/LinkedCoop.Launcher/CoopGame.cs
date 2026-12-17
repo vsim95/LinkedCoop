@@ -166,16 +166,7 @@ public static class CoopLauncher
             await Task.Delay(8000); // Steam needs a moment before games can connect to it.
         }
 
-        string linked = Path.Combine(LinkedRoot, game.LinkedFolder);
-        LoaderInfo? loader = ModLoader.Find(game.Loader);
-        string? loaderZip = null;
-        if (loader != null && !ModLoader.IsInstalled(loader, linked))
-        {
-            report($"Getting the {loader.Name} mod loader...");
-            loaderZip = await ModLoader.GetAsync(loader);
-        }
-        report("Preparing the linked game folder...");
-        await Task.Run(() => PrepareLinkedFolder(game, gameFolder, linked, loader, loaderZip, options.Mode));
+        string linked = await PrepareAsync(game, gameFolder, options.Mode, report);
 
         string logs = Path.Combine(linked, "coop-logs");
         Directory.CreateDirectory(logs);
@@ -217,6 +208,68 @@ public static class CoopLauncher
         report("Both copies are starting. " + (string.IsNullOrEmpty(game.AfterStart)
             ? "Player 1 starts or continues a run; player 2 joins it automatically."
             : game.AfterStart));
+    }
+
+    /// <summary>Gets the linked game folder ready to start from, and returns it.</summary>
+    public static async Task<string> PrepareAsync(CoopGame game, string gameFolder, string mode, Action<string> report)
+    {
+        string linked = Path.Combine(LinkedRoot, game.LinkedFolder);
+        LoaderInfo? loader = ModLoader.Find(game.Loader);
+        string? loaderZip = null;
+        if (loader != null && !ModLoader.IsInstalled(loader, linked))
+        {
+            report($"Getting the {loader.Name} mod loader...");
+            loaderZip = await ModLoader.GetAsync(loader);
+        }
+        report("Preparing the linked game folder...");
+        await Task.Run(() => PrepareLinkedFolder(game, gameFolder, linked, loader, loaderZip, mode));
+        if (loader != null && loader.PreparesFor.Length > 0 && !PlayMode.IsSolo(mode))
+        {
+            await PrepareLoaderAsync(game, linked, loader, report);
+        }
+        return linked;
+    }
+
+    /// <summary>
+    /// Lets a loader do its one-time work for this version of the game in one hidden copy. Both copies would otherwise
+    /// do it at the same moment in the same folder. The result is remembered until the game or the loader changes.
+    /// </summary>
+    private static async Task PrepareLoaderAsync(CoopGame game, string linked, LoaderInfo loader, Action<string> report)
+    {
+        var gameFile = new FileInfo(Path.Combine(linked, loader.PreparesFor));
+        string stamp = gameFile.Exists ? $"{loader.FileName} {gameFile.Length} {gameFile.LastWriteTimeUtc.Ticks}" : loader.FileName;
+        string stampFile = Path.Combine(linked, "linkedcoop-prepared.txt");
+        if (File.Exists(stampFile) && File.ReadAllText(stampFile).Trim() == stamp)
+        {
+            return;
+        }
+        report("Setting up the mod loader for this game. This can take a few minutes, but only the first time and after game updates...");
+        string logs = Path.Combine(linked, "coop-logs");
+        Directory.CreateDirectory(logs);
+        string done = Path.Combine(logs, "prepared.txt");
+        File.Delete(done);
+        using Process process = Process.Start(new ProcessStartInfo(Path.Combine(linked, game.Exe),
+            $"-batchmode -nographics --coop-prepare -logFile \"{Path.Combine(logs, "prepare-unity.log")}\"")
+        {
+            WorkingDirectory = linked,
+            UseShellExecute = false,
+            CreateNoWindow = true
+        })!;
+        using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(10));
+        try
+        {
+            await process.WaitForExitAsync(timeout.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            process.Kill();
+        }
+        if (!File.Exists(done))
+        {
+            throw new InvalidOperationException($"The {loader.Name} mod loader could not be set up for {game.Name}. It needs the internet the first time; check the connection and try again.");
+        }
+        File.Delete(done);
+        File.WriteAllText(stampFile, stamp);
     }
 
     private static void Start(string linked, string exe, int player, string controls, int monitor, int port, string logs, string extra)

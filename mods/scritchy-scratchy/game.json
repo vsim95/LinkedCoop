@@ -1,0 +1,18 @@
+{
+  "name": "Scritchy Scratchy",
+  "version": "1.0.0",
+  "minApp": "1.2.0",
+  "testedBuilds": [
+    "26314582"
+  ],
+  "steamAppId": 3948120,
+  "exe": "ScritchyScratchy.exe",
+  "loader": "bepinex6-il2cpp",
+  "plugin": "LinkedCoop.Scritchy.dll",
+  "files": [
+    { "from": "LinkedCoop.Scritchy.dll", "to": "BepInEx/plugins/LinkedCoop.Scritchy.dll" }
+  ],
+  "linkedFolder": "ScritchyScratchy",
+  "shares": "Money, the tickets on the table, ticket levels and upgrades are shared. Each player opens and scratches their own ticket.",
+  "afterStart": "Player 1 presses Play; player 2 joins automatically. Only player 1 can prestige or open the ticket that ends a run."
+}

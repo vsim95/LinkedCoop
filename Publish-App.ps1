@@ -39,6 +39,11 @@ if (-not (Test-Path $landscaperManaged)) { $landscaperManaged = Join-Path $linke
 dotnet build -c Release -nologo -v q "-p:Managed=$landscaperManaged" (Join-Path $root 'plugin\LinkedCoop.Landscaper')
 if ($LASTEXITCODE -ne 0) { throw 'The Landscaper Simulator mod did not build.' }
 
+# Scritchy Scratchy is an IL2CPP game: its mod is built against what BepInEx 6 made in the linked folder's BepInEx\interop.
+$scritchyLoader = Join-Path $linkedHome 'ScritchyScratchy\BepInEx'
+dotnet build -c Release -nologo -v q "-p:BepInExRoot=$scritchyLoader" (Join-Path $root 'plugin\LinkedCoop.Scritchy')
+if ($LASTEXITCODE -ne 0) { throw 'The Scritchy Scratchy mod did not build.' }
+
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 # A mod version that is already released keeps its released download, so rebuilding does not change what the list points to.
 # "Released" is the list as last committed: the copy in this folder also holds versions that were only built here,
