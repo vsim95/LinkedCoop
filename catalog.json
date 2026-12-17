@@ -45,6 +45,21 @@
                       "sha256":  "3C7771A11EC7E932F4F3C066A971B2333770662D9D412A108824ED4213122430",
                       "size":  28921,
                       "shares":  "Weeds, trash, pressure washing, mowing, money, tool upgrades and stars are shared. Player 1 picks the level and player 2 joins it automatically."
+                  },
+                  {
+                      "id":  "scritchy-scratchy",
+                      "name":  "Scritchy Scratchy",
+                      "steamAppId":  3948120,
+                      "version":  "1.0.0",
+                      "testedBuilds":  [
+                                           "26314582"
+                                       ],
+                      "minApp":  "1.2.0",
+                      "loader":  "bepinex6-il2cpp",
+                      "url":  "https://github.com/vsim95/LinkedCoop/releases/download/mods/scritchy-scratchy-1.0.0.zip",
+                      "sha256":  "85B1DED95ACFE68AB80151ED9C9B65A9D3AD60C80D919DFECAAAA9AE1CFF4707",
+                      "size":  26779,
+                      "shares":  "Money, the tickets on the table, ticket levels and upgrades are shared. Each player opens and scratches their own ticket."
                   }
               ]
 }
