@@ -125,3 +125,22 @@ The fields of each message are defined where it is sent and read in that mod's s
 
 Types from 20 up are things a player did. Both copies count them, and Table and Money carry how many of player 2's
 player 1 had handled, so player 2 ignores a correction that is older than its own last action.
+
+### ForgeTax (`plugin/LinkedCoop.ForgeTax/Game/Session.cs`)
+
+| Type | Name |
+| --- | --- |
+| 2 | Player |
+| 3 | SwordPose |
+| 4 | SwordState |
+| 5 | BellAsk |
+| 6 | BellYes |
+| 7 | BellNo |
+| 8 | Check |
+| 9 | Quit |
+| 10 | Ready |
+| 11 | BellRung |
+
+Each copy sends only its own swords (player 1 the odd numbers, player 2 the even ones). The bell ends the day for both:
+the one who rings asks, the other says yes only when it is not busy and sees the same swords, and the asker rings first
+and then tells the other copy to ring as well.

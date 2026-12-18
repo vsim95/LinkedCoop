@@ -43,9 +43,15 @@ and start it. `Publish-App.ps1` zips that folder together with the built mod fil
 | --- | --- |
 | `bepinex5` | BepInEx 5, for Unity games built with Mono. |
 | `bepinex6-il2cpp` | BepInEx 6 (a fixed test build), for Unity games built with IL2CPP. Needs app 1.2.0. |
+| `bepinex6-il2cpp-v107` | A newer BepInEx 6 build, for IL2CPP games made with Unity 6.5 or later, which `bepinex6-il2cpp` can't read. Needs app 1.3.0. |
 | `none` | The game needs no loader; nothing is downloaded. |
 
 A new loader is added in `launcher/LinkedCoop.Launcher/ModLoader.cs` with its download address and sha256.
+
+`bepinex6-il2cpp-v107` is not a release of either project, so its zip is kept on this project's `mods` release. It is
+BepInEx at commit dbc82f0 built against Il2CppInterop 1.6.0-ci.1191 (from that project's own CI packages), with Cpp2IL
+2022.1.0-development.1772 and one change in BepInEx: the Unity version passed to Il2CppInterop's generator is set as
+`UnityVersion = unityVersion`. Replace it with an official build once one newer than be.793 comes out.
 A mod whose loader the app does not know is shown as needing a newer app.
 
 BepInEx 6 prepares itself the first time it meets a game version. The app starts one hidden copy with `--coop-prepare`

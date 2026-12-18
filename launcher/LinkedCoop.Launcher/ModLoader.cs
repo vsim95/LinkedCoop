@@ -61,6 +61,21 @@ public static class ModLoader
             ConfigFile = "BepInEx/config/BepInEx.cfg",
             ConfigText = "[Logging.Console]\r\nEnabled = false\r\n",
             PreparesFor = "GameAssembly.dll"
+        },
+        // A newer build of BepInEx 6 with a newer Il2CppInterop, for IL2CPP games made with Unity 6.5 and later (metadata
+        // version 107), which be.793 can't read. Neither project has released it yet, so it is kept on this project's own
+        // release page; docs/GAME-JSON.md says how it was made.
+        new LoaderInfo
+        {
+            Id = "bepinex6-il2cpp-v107",
+            Name = "BepInEx 6",
+            FileName = "BepInEx-Unity.IL2CPP-win-x64-dbc82f0-interop-1.6.0-ci.1191.zip",
+            Url = AppInfo.DownloadPrefix + "mods/BepInEx-Unity.IL2CPP-win-x64-dbc82f0-interop-1.6.0-ci.1191.zip",
+            Sha256 = "E0EC301001D8BEF8710475FA9710C731C99549148047B713B8ACF9FAF840CBF2",
+            Marker = "BepInEx/core/BepInEx.Unity.IL2CPP.dll",
+            ConfigFile = "BepInEx/config/BepInEx.cfg",
+            ConfigText = "[Logging.Console]\r\nEnabled = false\r\n",
+            PreparesFor = "GameAssembly.dll"
         }
     };
 

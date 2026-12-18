@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- The game is IL2CPP, so this mod runs on BepInEx 6, which hosts .NET 6. -->
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>LinkedCoop.ForgeTax</AssemblyName>
+    <RootNamespace>LinkedCoop</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <DebugType>none</DebugType>
+    <!-- BepInEx writes the interop folder the first time the game starts with it. -->
+    <BepInExRoot Condition="'$(BepInExRoot)' == ''">$(USERPROFILE)\LinkedCoop\ForgeTax\BepInEx</BepInExRoot>
+    <NoWarn>$(NoWarn);CS0436;MSB3277;CS1701;CS1702;NETSDK1138</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Shared with the other game mods. -->
+    <Compile Include="..\LinkedCoop.BambooRonin\Core\*.cs" Link="Core\%(Filename)%(Extension)" />
+    <Compile Include="..\LinkedCoop.BambooRonin\Game\Ghost.cs" Link="Game\Ghost.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="$(BepInExRoot)\core\0Harmony.dll" Private="false" />
+    <Reference Include="$(BepInExRoot)\core\BepInEx.Core.dll" Private="false" />
+    <Reference Include="$(BepInExRoot)\core\BepInEx.Unity.Common.dll" Private="false" />
+    <Reference Include="$(BepInExRoot)\core\BepInEx.Unity.IL2CPP.dll" Private="false" />
+    <Reference Include="$(BepInExRoot)\core\Il2CppInterop.Common.dll" Private="false" />
+    <Reference Include="$(BepInExRoot)\core\Il2CppInterop.Runtime.dll" Private="false" />
+    <Reference Include="$(BepInExRoot)\interop\*.dll" Private="false" />
+  </ItemGroup>
+
+</Project>

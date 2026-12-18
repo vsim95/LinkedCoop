@@ -44,6 +44,11 @@ $scritchyLoader = Join-Path $linkedHome 'ScritchyScratchy\BepInEx'
 dotnet build -c Release -nologo -v q "-p:BepInExRoot=$scritchyLoader" (Join-Path $root 'plugin\LinkedCoop.Scritchy')
 if ($LASTEXITCODE -ne 0) { throw 'The Scritchy Scratchy mod did not build.' }
 
+# ForgeTax is IL2CPP as well, on a newer BepInEx 6; same idea.
+$forgeLoader = Join-Path $linkedHome 'ForgeTax\BepInEx'
+dotnet build -c Release -nologo -v q "-p:BepInExRoot=$forgeLoader" (Join-Path $root 'plugin\LinkedCoop.ForgeTax')
+if ($LASTEXITCODE -ne 0) { throw 'The ForgeTax mod did not build.' }
+
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 # A mod version that is already released keeps its released download, so rebuilding does not change what the list points to.
 # "Released" is the list as last committed: the copy in this folder also holds versions that were only built here,

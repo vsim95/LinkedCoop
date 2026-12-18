@@ -1,0 +1,18 @@
+{
+  "name": "ForgeTax",
+  "version": "1.0.0",
+  "minApp": "1.3.0",
+  "testedBuilds": [
+    "27456521"
+  ],
+  "steamAppId": 5245810,
+  "exe": "ForgeTax.exe",
+  "loader": "bepinex6-il2cpp-v107",
+  "plugin": "LinkedCoop.ForgeTax.dll",
+  "files": [
+    { "from": "LinkedCoop.ForgeTax.dll", "to": "BepInEx/plugins/LinkedCoop.ForgeTax.dll" }
+  ],
+  "linkedFolder": "ForgeTax",
+  "shares": "The dragon throws twice the swords and wants twice the tribute. Each player forges their own half with their own luck, and both pay into one shared total.",
+  "afterStart": "Both players strike the sword on the title screen; the first day starts when both have. Ring the bell when you're both done: it waits for your partner."
+}
