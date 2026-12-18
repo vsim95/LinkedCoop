@@ -31,6 +31,21 @@
                       "shares":  "Carpets, every cleaning stroke, bubbles, fans and the hydrant, money and the day\u0027s timer are shared. Tools, skills, upgrades and level-up picks are each player\u0027s own."
                   },
                   {
+                      "id":  "forgetax",
+                      "name":  "ForgeTax",
+                      "steamAppId":  5245810,
+                      "version":  "1.0.0",
+                      "testedBuilds":  [
+                                           "27456521"
+                                       ],
+                      "minApp":  "1.3.0",
+                      "loader":  "bepinex6-il2cpp-v107",
+                      "url":  "https://github.com/vsim95/LinkedCoop/releases/download/mods/forgetax-1.0.0.zip",
+                      "sha256":  "D552F86407F4937F491F679B6F7CAC4D5C6A9B6A54720D8C99964113B7969885",
+                      "size":  32428,
+                      "shares":  "The dragon throws twice the swords and wants twice the tribute. Each player forges their own half with their own luck, and both pay into one shared total."
+                  },
+                  {
                       "id":  "landscaper-simulator",
                       "name":  "Landscaper Simulator",
                       "steamAppId":  3959530,
