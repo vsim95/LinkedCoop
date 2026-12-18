@@ -443,7 +443,8 @@ namespace LinkedCoop.Game
         private static void ApplyCurrency(int change)
         {
             ProgressionManager progression = context.ProgressionManager;
-            int currency = Mathf.Max(0, progression.Currency + change);
+            // The game stops counting at the largest number it can hold; going past that would wrap around and empty the purse.
+            int currency = (int)Math.Max(0L, Math.Min(int.MaxValue, (long)progression.Currency + change));
             AccessTools.PropertySetter(typeof(ProgressionManager), nameof(ProgressionManager.Currency)).Invoke(progression, new object[] { currency });
             lastCurrency = currency;
             var changed = AccessTools.Field(typeof(ProgressionManager), "OnCurrencyChanged").GetValue(progression) as Action<int>;
