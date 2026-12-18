@@ -30,7 +30,7 @@ namespace LinkedCoop.Game
         private const byte MsgAbility = 8;
         private const byte MsgPose = 9;
         private const byte MsgQuit = 10;
-        private const byte MsgUproot = 13; // 11 and 12 are PickupSync's.
+        private const byte MsgUproot = 13; // 11 and 12 are PickupSync's, 14 and 15 are NextRun's.
 
         private static bool isQuittingWithHost;
 
@@ -180,6 +180,7 @@ namespace LinkedCoop.Game
             context = Traverse.Create(manager).Field("gameContext").GetValue<GameContext>();
             lastCurrency = context.ProgressionManager.Currency;
             PickupSync.Reset();
+            NextRun.Reset();
             isLinked = config.IsHost || isNextRunFromHost;
             isNextRunFromHost = false;
             Ghost.Create(config.IsHost ? 2 : 1);
@@ -392,6 +393,10 @@ namespace LinkedCoop.Game
                     case PickupSync.MsgRemove:
                         PickupSync.Handle(message.Type, reader);
                         break;
+                    case NextRun.MsgStart:
+                    case NextRun.MsgShrines:
+                        NextRun.Handle(message.Type, reader);
+                        break;
                     case MsgPose:
                         Ghost.SetPose(new Vector3(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle()), reader.ReadSingle());
                         break;
@@ -404,6 +409,8 @@ namespace LinkedCoop.Game
         }
 
         internal static bool CanSend => isLinked && !isApplyingRemote && game;
+
+        internal static bool IsPartnerConnected => link.IsConnected;
 
         internal static bool IsApplyingRemote => isApplyingRemote;
 

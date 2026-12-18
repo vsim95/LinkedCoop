@@ -80,6 +80,8 @@ The fields of each message are defined where it is sent and read in that mod's s
 | 11 | Add (pickup) | `PickupSync.cs` |
 | 12 | Remove (pickup) | `PickupSync.cs` |
 | 13 | Uproot | `Session.cs` |
+| 14 | Start (next run) | `NextRun.cs` |
+| 15 | Shrines | `NextRun.cs` |
 
 ### Carpet Cleaning Simulator (`plugin/LinkedCoop.Carpet/Game/Session.cs`)
 

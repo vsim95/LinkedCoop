@@ -4,15 +4,15 @@
                       "id":  "bamboo-ronin",
                       "name":  "Bamboo Ronin: The Last Cut",
                       "steamAppId":  5399320,
-                      "version":  "1.1.2",
+                      "version":  "1.1.3",
                       "testedBuilds":  [
                                            "27507634"
                                        ],
                       "minApp":  "1.0.0",
                       "loader":  "bepinex5",
-                      "url":  "https://github.com/vsim95/LinkedCoop/releases/download/mods/bamboo-ronin-1.1.2.zip",
-                      "sha256":  "C14AF069C2C3A6A14AC33A73E3E3702D861E90642D85366FDF44E54E22D22B2C",
-                      "size":  22435,
+                      "url":  "https://github.com/vsim95/LinkedCoop/releases/download/mods/bamboo-ronin-1.1.3.zip",
+                      "sha256":  "DCFF18497193922528D4666734B8E366C80A8939D412E2F906C631A029C6BA1E",
+                      "size":  23345,
                       "shares":  "Cut bamboo, coins, upgrades and abilities are shared. Player 2 joins player 1\u0027s run automatically."
                   },
                   {
